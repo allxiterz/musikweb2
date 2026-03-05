@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Music App Neon Chill Menu</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  color:#0ff;
+  background:#000;
+  overflow:hidden;
+}
+
+.page{
+  display:none;
+  height:100vh;
+  width:100%;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  position:relative;
+}
+
+.active{
+  display:flex;
+}
+
+/* Background neon gelap */
+.bg-page{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background-color:#000;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(0,255,255,0.02) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(255,0,255,0.02) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,0,0.02) 0%, transparent 50%);
+  background-size:200% 200%;
+  animation:neonBG 15s linear infinite;
+  z-index:-1;
+  filter:blur(12px);
+}
+
+@keyframes neonBG{
+  0%{background-position:0% 0%, 100% 100%, 50% 50%;}
+  50%{background-position:100% 0%, 0% 100%, 50% 50%;}
+  100%{background-position:0% 0%, 100% 100%, 50% 50%;}
+}
+
+.menu h1{
+  text-align:center;
+  margin-top:40px;
+  font-size:2em;
+  text-shadow:0 0 8px #0ff, 0 0 12px #0ff;
+}
+
+.song-list{
+  width:350px;
+  margin-top:30px;
+}
+
+.song-item{
+  background:rgba(0,0,0,0.7);
+  margin:15px 0;
+  padding:15px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 0 8px #0ff;
+}
+
+.song-item:hover{
+  transform:scale(1.03);
+  box-shadow:0 0 12px #0ff;
+}
+
+.song-item img{
+  width:55px;
+  height:55px;
+  border-radius:10px;
+  margin-right:15px;
+  object-fit:cover;
+  border:1px solid #0ff;
+  box-shadow:0 0 5px #0ff;
+}
+
+.player{
+  position:relative;
+}
+
+.card{
+  background:rgba(0,0,0,0.7);
+  padding:25px;
+  border-radius:15px;
+  width:350px;
+  text-align:center;
+  box-shadow:0 0 12px #0ff;
+}
+
+.card img{
+  width:150px;
+  height:150px;
+  border-radius:15px;
+  object-fit:cover;
+  margin-bottom:15px;
+  border:1px solid #0ff;
+  box-shadow:0 0 8px #0ff;
+}
+
+button{
+  margin-top:15px;
+  padding:8px 15px;
+  border:none;
+  border-radius:6px;
+  background:#0ff;
+  color:black;
+  cursor:pointer;
+  box-shadow:0 0 8px #0ff;
+}
+
+button:hover{
+  background:#f0f;
+  color:white;
+  box-shadow:0 0 12px #f0f;
+}
+
+.contact-btn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  padding:12px 18px;
+  background:#0ff;
+  color:black;
+  font-weight:bold;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  z-index:100;
+  box-shadow:0 0 8px #0ff;
+  transition:0.3s;
+  text-decoration:none;
+}
+
+.contact-btn:hover{
+  background:#f0f;
+  color:white;
+  box-shadow:0 0 12px #f0f;
+}
+</style>
+</head>
+<body>
+
+<div class="page menu active" id="menu">
+  <div class="bg-page"></div>
+  <h1>Playlist</h1>
+  <div class="song-list" id="song-list"></div>
+</div>
+
+<div class="page player" id="player">
+  <div class="bg-page"></div>
+  <div class="card">
+    <img id="cover">
+    <h2 id="judul"></h2>
+    <audio id="audio" controls loop></audio>
+    <button onclick="backMenu()">Kembali</button>
+  </div>
+</div>
+
+<a href="https://wa.me/628123456789" target="_blank" class="contact-btn">Contact</a>
+
+<script>
+const songs=[
+  {title:"Cincin", artist:"Hindia", src:"https://xi.123tokyo.xyz/get.php/c/40/S0Kez6MERGE.mp3?n=Hindia%20-%20Cincin%20%28Official%20Lyric%20Video%29&h=hWCxdTnH1gm3ePAs9dq4Eg&s=1772666526&cid2=MTU3LjE1LjQ2LjExM3xJRHxSSTFB&uT=X", cover:"https://i.pinimg.com/1200x/c9/b2/57/c9b257a240032c8359942179b4cd504d.jpg"},
+  {title:"Everything U Are", artist:"Hindia", src:"https://cdn-1.lovetik.com/tiktok-dl.php?file=jaL%2FF1PZO6WyR4eYGMox3kw%2BZhcvBQmOtFDwgJYEv5qWwTKJR%2FfgqW%2BEOmzRhL0xqw%2FnjFKtF4NdwbEk5anz1xC9UicLXHBfv7ISSSGtTf%2F41dkVSGQTt8348eSb5Qa4hCgYWlQ3zWZabeO%2BflFeZRFIbpVg7Y%2B3f5FzBzCjK6RhDmg%2BXOy8Dbx2I6FkWIt1TSECSp%2Fvou%2BUyIBKO868mC0lC1vmHm5FvyJ4JVVb6bfi4DlIWlWUQWyqJJjlNXgrmMZmeg%2BWIBiiiY9jizKj3SOEUXWHvf7gTwiSI2mAabZsK6g6vMtNXWWjTahKegT2M8GFlJyVhDedCnXNmwSSgZ6Pbmg7JJ%2BoayEcQvVbnIqyA8lEmcxhSI%2BDKxzecp3qxyU8DibUkmuMeXCAJIpuP5hIDeu9Tm7J20TZaPHUyiMFBCjJjItpRONXGtt2X6DH2F3sxdApSiSvIo8SikGikEUHBKVXqHVBVT9nHDF%2BpZ%2F5dsiNJkc7jliDd6kyG33X9td5byFZUPq7daGbKk%2B%2FZJbnWRAw7XjsKWRB6NLXM15GRZJx0YwUzSNkj%2Bvt7rj9aaap5xqB0GD8ySGlzhB926TJqtA%3D&finfo=g7jqCkXeWOWyFeTfB405xU5%2BKFgyXQ2J%2Bxj%2BntUM8tbZxGDHWq6h%2F3%2FaembK0rky", cover:"https://i.pinimg.com/1200x/ad/13/c1/ad13c151a04ab41ce1515bfacca446b5.jpg"},
+  {title:"Gelora", artist:".Feast", src:"https://omicron.123tokyo.xyz/get.php/d/05/vp2RE0tbD6Y.mp3?n=.Feast%20%26%20The%20Panturas%20-%20Gelora%20%28Official%20Music%20Video%29&h=NgNAIjc0DeZdU-8wwrAXzw&s=1772666388&cid2=MTU3LjE1LjQ2LjExM3xJRHxSSTFB&uT=X", cover:"https://i.pinimg.com/736x/8e/29/6a/8e296abe0ee07337c944e7d20a7b89c2.jpg"},
+  {title:"Atas bawah slowed", artist:"Iva lola", src:"https://fastdl.muscdn.app/v3?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NzI3MDg5MDUsImV4cCI6MTc3MjcxMjUwNSwiZmlsZW5hbWUiOiJvcmlnaW5hbCBzb3VuZCAtIG5jZV9fX19fX19fX19fIiwidHlwZSI6Im1wMyIsIm1wMyI6Imh0dHBzOi8vdjE2LWllcy1tdXNpYy50aWt0b2tjZG4tdXMuY29tLzYwNDM2MjA2MGJjODgyMDAwMzI2NzBkNzc4NjM4NTVmLzY5YjI5ZWU2L3ZpZGVvL3Rvcy91c2Vhc3Q1L3Rvcy11c2Vhc3Q1LXYtMjdkY2Q3Yzc5OS10eC9va0RVQnh2SmRZQ2lhYmJEcE5JQUdiUEp5UURGNkJuZmtRcEoxZS8_YT01ODM5NjUmYnRpPU9VQnpPVGc3UUdvNk9qWkFMM0FqTFRBellDTXhORE5nJmNoPTAmY3I9MCZkcj0wJmVyPTAmbHI9ZGVmYXVsdCZjZD0wJTdDMCU3QzAlN0MwJmJyPTI1MCZidD0xMjUmZnQ9QjdjekpWWTF3YnFSZnQ5RU9yX2hGSjRfQTBwaVFDUFY0aktKeUNjQ0guMFAzLUkmbWltZV90eXBlPWF1ZGlvX21wZWcmcXM9NiZyYz1NMll6YVR4cFBEWTFQR2huTXpZN2FVQnBhbWR0YWpVNlptVTFiVE16TnpVOE0wQXhNbUV0TUM1alhqWXhNV0ppTXpVeFlTTmdObUp5Y2pSdkxUQmdMUzFrTVRaemN3JTNEJTNEJnZ2cGw9MSZsPTIwMjYwMzA1MTEwODI0OEMyQjE3MURGMjI3MEYxOEUwQ0ImYnRhZz1lMDAwODgwMDAmc2hwPWQwNWIxNGJkJnNoY3A9LSJ9.5NC5WQsTPGH81BO6KlEK9sm4at-f5i4fBY02q3z_oM8", cover:"https://i.pinimg.com/736x/72/23/b4/7223b408d9a4f738ced1a4786205bda8.jpg"},
+  {title:"COMING SOON", artist:"?", src:"", cover:"https://i.pinimg.com/736x/3f/56/76/3f567664e36f2cf1d7db0151a268f799.jpg"}
+];
+
+const menu=document.getElementById("menu");
+const player=document.getElementById("player");
+const audio=document.getElementById("audio");
+const judul=document.getElementById("judul");
+const cover=document.getElementById("cover");
+const songList=document.getElementById("song-list");
+
+songs.forEach((song, index)=>{
+  const item=document.createElement("div");
+  item.classList.add("song-item");
+  item.onclick=()=> openPlayer(index);
+  
+  item.innerHTML=`
+    <img src="${song.cover}">
+    <div>
+      <b>${song.title}</b><br>${song.artist}
+    </div>
+  `;
+  
+  songList.appendChild(item);
+});
+
+function openPlayer(index){
+  menu.classList.remove("active");
+  player.classList.add("active");
+  judul.innerText=songs[index].title + " - " + songs[index].artist;
+  audio.src=songs[index].src;
+  cover.src=songs[index].cover;
+  audio.play();
+  audio.loop = true;
+}
+
+function backMenu(){
+  audio.pause();
+  audio.currentTime=0;
+  player.classList.remove("active");
+  menu.classList.add("active");
+}
+</script>
+
+</body>
+</html>
